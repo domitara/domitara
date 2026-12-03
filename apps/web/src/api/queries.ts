@@ -526,15 +526,20 @@ export function useItemPhotos(itemId: string) {
   });
 }
 
-export function useUploadPhoto(itemId: string) {
+export function useUploadPhoto() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (file: File) => {
+    mutationFn: ({ itemId, file }: { itemId: string; file: File }) => {
       const fd = new FormData();
       fd.append('photo', file);
       return api.upload<ItemPhoto>(`/items/${itemId}/photos`, fd);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: photoKeys.byItem(itemId) }),
+    onSuccess: (photo, { itemId }) => {
+      qc.invalidateQueries({ queryKey: photoKeys.byItem(itemId) });
+      if (photo.is_cover) {
+        qc.invalidateQueries({ queryKey: itemKeys.all });
+      }
+    },
   });
 }
 

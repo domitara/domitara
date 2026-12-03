@@ -61,7 +61,7 @@ export function ItemDetailScreen({ itemId }: ItemDetailScreenProps) {
   const { data: labels = [] } = useLabels();
   const { data: maintenance = [] } = useMaintenance(itemId);
   const { data: photos = [] } = useItemPhotos(itemId);
-  const uploadPhoto = useUploadPhoto(itemId);
+  const uploadPhoto = useUploadPhoto();
   const deletePhoto = useDeletePhoto(itemId);
   const setCoverPhoto = useSetCoverPhoto(itemId);
   const { data: documents = [] } = useItemDocuments(itemId);
@@ -80,12 +80,15 @@ export function ItemDetailScreen({ itemId }: ItemDetailScreenProps) {
 
   function handleFiles(files: FileList | null) {
     if (!files?.length) return;
-    uploadPhoto.mutate(files[0], {
-      onSuccess: () => {
-        setUploadOpen(false);
-        setPhotoIndex(photos.length); // jump to new photo
-      },
-    });
+    uploadPhoto.mutate(
+      { itemId, file: files[0] },
+      {
+        onSuccess: () => {
+          setUploadOpen(false);
+          setPhotoIndex(photos.length); // jump to new photo
+        },
+      }
+    );
   }
 
   if (isLoading)
