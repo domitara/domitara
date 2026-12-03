@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Paper,
   Title,
@@ -17,6 +17,7 @@ import {
   SimpleGrid,
   Alert,
   ActionIcon,
+  UnstyledButton,
 } from '@mantine/core';
 import {
   IconChevronDown,
@@ -34,6 +35,7 @@ import {
   useCreateLocation,
   useCreateLabel,
   useCreateItem,
+  useUploadPhoto,
 } from '../api/queries';
 import type { CustomField } from '../api/types';
 import { getLocationChain, slugify } from '../utils';
@@ -58,6 +60,9 @@ const LABEL_COLORS = [
   '#64748b',
 ];
 
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
+
 const linkBtnStyle: React.CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -78,12 +83,21 @@ export function AddItemScreen() {
   const { data: locations = [] } = useLocations();
   const { data: labels = [] } = useLabels();
   const createItem = useCreateItem();
+  const uploadPhoto = useUploadPhoto();
   const createLocation = useCreateLocation();
   const createLabel = useCreateLabel();
 
   // Basics
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoErrors, setPhotoErrors] = useState<string[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const saving = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedItemId, setSavedItemId] = useState<string>();
 
   // Organization
   const [locationId, setLocationId] = useState<string | null>(null);
@@ -216,15 +230,61 @@ export function AddItemScreen() {
     }
   }
 
+  function addPhotos(files: FileList) {
+    if (saving.current || !files.length) return;
+    const accepted: File[] = [];
+    const errors: string[] = [];
+    for (const file of Array.from(files)) {
+      const supported = file.type
+        ? PHOTO_TYPES.includes(file.type)
+        : /\.(jpe?g|png|webp)$/i.test(file.name);
+      if (!supported) {
+        errors.push(`${file.name}: Use a JPEG, PNG or WebP image.`);
+      } else if (file.size > MAX_PHOTO_SIZE) {
+        errors.push(`${file.name}: Photos must be 10 MB or smaller.`);
+      } else {
+        accepted.push(file);
+      }
+    }
+    setPhotos((current) => [...current, ...accepted]);
+    setPhotoErrors(errors);
+  }
+
+  async function uploadSelectedPhotos(itemId: string) {
+    const failed: File[] = [];
+    const errors: string[] = [];
+    // Upload in selection order so the first successful photo becomes the cover.
+    for (const file of photos) {
+      try {
+        await uploadPhoto.mutateAsync({ itemId, file });
+      } catch (error) {
+        failed.push(file);
+        errors.push(`${file.name}: ${error instanceof Error ? error.message : 'Upload failed.'}`);
+      }
+    }
+    setPhotos(failed);
+    setPhotoErrors(errors);
+    if (!failed.length) {
+      await navigate({ to: '/items/$itemId', params: { itemId } });
+    }
+  }
+
   async function handleSubmit() {
+    if (saving.current) return;
     if (!name.trim()) {
       setNameError('Name is required');
       return;
     }
     setNameError('');
     setSubmitError('');
+    saving.current = true;
+    setIsSaving(true);
     const [gridRow, gridCol] = gridCell ? gridCell.split(',').map(Number) : [undefined, undefined];
     try {
+      if (savedItemId) {
+        await uploadSelectedPhotos(savedItemId);
+        return;
+      }
       const item = await createItem.mutateAsync({
         name: name.trim(),
         description: description.trim() || undefined,
@@ -246,11 +306,48 @@ export function AddItemScreen() {
         grid_col: gridCol,
         custom_fields: customFields,
       });
-      navigate({ to: '/items/$itemId', params: { itemId: item.id } });
+      setPhotoErrors([]);
+      setSavedItemId(item.id);
+      await uploadSelectedPhotos(item.id);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Failed to save item. Please try again.';
       setSubmitError(msg);
+    } finally {
+      saving.current = false;
+      setIsSaving(false);
     }
+  }
+
+  if (savedItemId && photoErrors.length > 0) {
+    return (
+      <Stack gap={14}>
+        <Title order={1}>Item saved</Title>
+        <Alert
+          icon={<IconAlertCircle size={16} />}
+          color="red"
+          title="Some photos could not be uploaded"
+        >
+          {submitError && <Text size="sm">{submitError}</Text>}
+          {photoErrors.map((error, index) => (
+            <Text key={index} size="sm">
+              {error}
+            </Text>
+          ))}
+        </Alert>
+        <Group>
+          <Button onClick={handleSubmit} loading={isSaving}>
+            Retry photo uploads
+          </Button>
+          <Button
+            variant="default"
+            disabled={isSaving}
+            onClick={() => navigate({ to: '/items/$itemId', params: { itemId: savedItemId } })}
+          >
+            View item
+          </Button>
+        </Group>
+      </Stack>
+    );
   }
 
   return (
@@ -258,6 +355,7 @@ export function AddItemScreen() {
       {/* Breadcrumb */}
       <Group gap={4} style={{ fontSize: 13, color: 'var(--dt-fg-3)' }}>
         <button
+          disabled={isSaving}
           style={{
             background: 'none',
             border: 0,
@@ -279,10 +377,10 @@ export function AddItemScreen() {
           Add item
         </Title>
         <Group gap={8}>
-          <Button variant="default" onClick={() => navigate({ to: '/items' })}>
+          <Button variant="default" disabled={isSaving} onClick={() => navigate({ to: '/items' })}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} loading={createItem.isPending}>
+          <Button onClick={handleSubmit} loading={isSaving}>
             Save item
           </Button>
         </Group>
@@ -339,28 +437,86 @@ export function AddItemScreen() {
             <Text size="sm" fw={500} mb={6}>
               Photos
             </Text>
-            <div
+            <UnstyledButton
+              type="button"
+              disabled={isSaving}
+              onClick={() => photoInput.current?.click()}
+              onDragOver={(e) => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                setDragOver(!isSaving);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                addPhotos(e.dataTransfer.files);
+              }}
               style={{
+                width: '100%',
                 padding: '28px 16px',
                 textAlign: 'center',
-                border: '2px dashed var(--dt-border)',
+                border: `2px dashed ${dragOver ? 'var(--mantine-color-blue-5)' : 'var(--dt-border)'}`,
                 borderRadius: 8,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: 6,
-                cursor: 'pointer',
+                cursor: isSaving ? 'default' : 'pointer',
                 background: 'var(--dt-gray-0)',
               }}
             >
               <IconUpload size={24} color="var(--dt-gray-5)" />
-              <Text size="sm" fw={600}>
+              <Text component="span" size="sm" fw={600}>
                 Add photos
               </Text>
-              <Text size="xs" c="dimmed">
-                Drag & drop or click to upload · JPG, PNG up to 10 MB
+              <Text component="span" size="xs" c="dimmed">
+                Drop photos here or click to browse. JPEG, PNG or WebP up to 10 MB each.
               </Text>
-            </div>
+            </UnstyledButton>
+            <input
+              ref={photoInput}
+              type="file"
+              accept={PHOTO_TYPES.join(',')}
+              multiple
+              hidden
+              disabled={isSaving}
+              onChange={(e) => {
+                if (e.currentTarget.files) addPhotos(e.currentTarget.files);
+                e.currentTarget.value = '';
+              }}
+            />
+            {photos.length > 0 && (
+              <Stack gap={4} mt={8}>
+                {photos.map((photo, index) => (
+                  <Group key={index} justify="space-between" wrap="nowrap">
+                    <Text size="sm" truncate>
+                      {photo.name}
+                    </Text>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label={`Remove ${photo.name}`}
+                      disabled={isSaving}
+                      onClick={() => setPhotos((current) => current.filter((_, i) => i !== index))}
+                    >
+                      <IconX size={14} />
+                    </ActionIcon>
+                  </Group>
+                ))}
+              </Stack>
+            )}
+            {photoErrors.length > 0 && (
+              <Stack gap={4} mt={8} role="alert">
+                {photoErrors.map((error, index) => (
+                  <Text key={index} size="sm" c="red">
+                    {error}
+                  </Text>
+                ))}
+              </Stack>
+            )}
           </div>
         </Stack>
       </Paper>
@@ -776,10 +932,10 @@ export function AddItemScreen() {
 
       {/* Bottom actions */}
       <Group justify="flex-end" pb={32}>
-        <Button variant="default" onClick={() => navigate({ to: '/items' })}>
+        <Button variant="default" disabled={isSaving} onClick={() => navigate({ to: '/items' })}>
           Cancel
         </Button>
-        <Button onClick={handleSubmit} loading={createItem.isPending}>
+        <Button onClick={handleSubmit} loading={isSaving}>
           Save item
         </Button>
       </Group>
