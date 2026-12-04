@@ -242,6 +242,26 @@ type MaintenanceSchedule struct {
 	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
 }
 
+type NotificationDelivery struct {
+	DestinationID string             `json:"destination_id"`
+	ReminderKey   string             `json:"reminder_key"`
+	DueOn         pgtype.Date        `json:"due_on"`
+	Tone          string             `json:"tone"`
+	AttemptID     string             `json:"attempt_id"`
+	NextAttemptAt pgtype.Timestamptz `json:"next_attempt_at"`
+	SentAt        *time.Time         `json:"sent_at"`
+}
+
+type NotificationDestination struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Provider string `json:"provider"`
+	Endpoint string `json:"endpoint"`
+	Topic    string `json:"topic"`
+	Token    string `json:"token"`
+	Enabled  bool   `json:"enabled"`
+}
+
 type PaintColor struct {
 	ID        string             `json:"id"`
 	HomeID    string             `json:"home_id"`
@@ -265,16 +285,17 @@ type RefreshToken struct {
 }
 
 type Reminder struct {
-	ID           string             `json:"id"`
-	UserID       int64              `json:"user_id"`
-	Key          string             `json:"key"`
-	Title        string             `json:"title"`
-	Body         string             `json:"body"`
-	Tone         string             `json:"tone"`
-	DismissedAt  *time.Time         `json:"dismissed_at"`
-	SnoozedUntil *time.Time         `json:"snoozed_until"`
-	CreatedAt    pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	ID                string             `json:"id"`
+	UserID            int64              `json:"user_id"`
+	Key               string             `json:"key"`
+	Title             string             `json:"title"`
+	Body              string             `json:"body"`
+	Tone              string             `json:"tone"`
+	DismissedAt       *time.Time         `json:"dismissed_at"`
+	SnoozedUntil      *time.Time         `json:"snoozed_until"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
+	NotificationDueOn *time.Time         `json:"notification_due_on"`
 }
 
 type SystemSetting struct {

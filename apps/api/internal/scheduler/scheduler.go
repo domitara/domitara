@@ -11,6 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/robfig/cron/v3"
+
+	store "github.com/domitara/domitara/apps/api/internal/db/sqlc"
 )
 
 type reminderDef struct {
@@ -136,13 +138,14 @@ type TaskStatus struct {
 // Scheduler runs reminder-generation jobs on a cron schedule.
 type Scheduler struct {
 	pool  *pgxpool.Pool
+	q     *store.Queries
 	c     *cron.Cron
 	tasks []*task
 }
 
 // New creates a Scheduler backed by the given connection pool.
 func New(pool *pgxpool.Pool) *Scheduler {
-	s := &Scheduler{pool: pool, c: cron.New()}
+	s := &Scheduler{pool: pool, q: store.New(pool), c: cron.New()}
 	s.tasks = []*task{
 		{
 			name:        "system-reminders",
@@ -164,6 +167,13 @@ func New(pool *pgxpool.Pool) *Scheduler {
 			interval:    "Hourly",
 			spec:        "@hourly",
 			fn:          s.runWarrantyReminders,
+		},
+		{
+			name:        "external-notifications",
+			description: "Delivers maintenance and warranty reminders to configured notification services.",
+			interval:    "Every minute",
+			spec:        "@every 1m",
+			fn:          s.runExternalNotifications,
 		},
 	}
 	return s
@@ -418,18 +428,9 @@ func (s *Scheduler) runScheduleReminders(ctx context.Context) error {
 		for _, uid := range homeMembers[sc.homeID] {
 			var execErr error
 			if shouldRemind {
-				// Re-show the reminder if the tone escalates (warn → danger)
-				_, execErr = s.pool.Exec(ctx, `
-					INSERT INTO reminders (user_id, key, title, body, tone)
-					VALUES ($1, $2, $3, $4, $5)
-					ON CONFLICT (user_id, key) DO UPDATE
-					SET title = EXCLUDED.title,
-					    body = EXCLUDED.body,
-					    tone = EXCLUDED.tone,
-					    dismissed_at = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.dismissed_at END,
-					    snoozed_until = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.snoozed_until END,
-					    updated_at = NOW()
-				`, uid, key, title, body, tone)
+				execErr = s.q.RefreshTimedReminder(ctx, store.RefreshTimedReminderParams{
+					UserID: uid, Key: key, Title: title, Body: body, Tone: tone, NotificationDueOn: &sc.nextDueAt,
+				})
 			} else {
 				_, execErr = s.pool.Exec(ctx, `
 					DELETE FROM reminders WHERE user_id = $1 AND key = $2
@@ -527,18 +528,9 @@ func (s *Scheduler) runWarrantyReminders(ctx context.Context) error {
 		for _, uid := range homeMembers[it.homeID] {
 			var execErr error
 			if shouldRemind {
-				// Re-show the reminder if the tone escalates (warn → danger)
-				_, execErr = s.pool.Exec(ctx, `
-					INSERT INTO reminders (user_id, key, title, body, tone)
-					VALUES ($1, $2, $3, $4, $5)
-					ON CONFLICT (user_id, key) DO UPDATE
-					SET title = EXCLUDED.title,
-					    body = EXCLUDED.body,
-					    tone = EXCLUDED.tone,
-					    dismissed_at = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.dismissed_at END,
-					    snoozed_until = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.snoozed_until END,
-					    updated_at = NOW()
-				`, uid, key, title, body, tone)
+				execErr = s.q.RefreshTimedReminder(ctx, store.RefreshTimedReminderParams{
+					UserID: uid, Key: key, Title: title, Body: body, Tone: tone, NotificationDueOn: &it.warrantyExpiresAt,
+				})
 			} else {
 				_, execErr = s.pool.Exec(ctx, `
 					DELETE FROM reminders WHERE user_id = $1 AND key = $2

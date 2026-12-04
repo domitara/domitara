@@ -37,7 +37,9 @@ async function request<T>(
   if (resp.status === 204) return undefined as T;
   if (!resp.ok) {
     const err = await resp.json().catch(() => ({ error: resp.statusText }));
-    throw new Error((err as { error?: string }).error ?? resp.statusText);
+    throw new Error(
+      (err as { error?: string; detail?: string }).error ?? err.detail ?? resp.statusText
+    );
   }
   return resp.json() as Promise<T>;
 }

@@ -27,6 +27,7 @@ import {
   IconUserPlus,
   IconClockPlay,
   IconPlayerPlay,
+  IconBell,
 } from '@tabler/icons-react';
 import {
   useAdminUsers,
@@ -37,6 +38,7 @@ import {
   useMe,
 } from '../api/queries';
 import type { ScheduledTask } from '../api/types';
+import { NotificationDestinationsTab } from './NotificationDestinationsTab';
 
 export function AdminSettingsScreen() {
   return (
@@ -57,6 +59,9 @@ export function AdminSettingsScreen() {
           </Tabs.Tab>
           <Tabs.Tab value="tasks" leftSection={<IconClockPlay size={15} />}>
             Scheduled Tasks
+          </Tabs.Tab>
+          <Tabs.Tab value="notifications" leftSection={<IconBell size={15} />}>
+            Notifications
           </Tabs.Tab>
           <Tabs.Tab value="danger" leftSection={<IconAlertTriangle size={15} />}>
             Danger Zone
@@ -98,6 +103,10 @@ export function AdminSettingsScreen() {
 
         <Tabs.Panel value="tasks">
           <ScheduledTasksTab />
+        </Tabs.Panel>
+
+        <Tabs.Panel value="notifications">
+          <NotificationDestinationsTab />
         </Tabs.Panel>
 
         <Tabs.Panel value="danger">

@@ -10,6 +10,7 @@ import (
 
 type Querier interface {
 	AdvanceMaintenanceSchedule(ctx context.Context, arg AdvanceMaintenanceScheduleParams) error
+	ClaimNotificationDeliveries(ctx context.Context) ([]ClaimNotificationDeliveriesRow, error)
 	CompleteSetup(ctx context.Context) error
 	CountAllExpiringWarranties(ctx context.Context) (int64, error)
 	CountAllItems(ctx context.Context) (int64, error)
@@ -44,6 +45,7 @@ type Querier interface {
 	CreateLocationPaint(ctx context.Context, arg CreateLocationPaintParams) (string, error)
 	CreateMaintenanceLog(ctx context.Context, arg CreateMaintenanceLogParams) (CreateMaintenanceLogRow, error)
 	CreateMaintenanceSchedule(ctx context.Context, arg CreateMaintenanceScheduleParams) (CreateMaintenanceScheduleRow, error)
+	CreateNotificationDestination(ctx context.Context, arg CreateNotificationDestinationParams) (string, error)
 	CreatePaintColor(ctx context.Context, arg CreatePaintColorParams) (CreatePaintColorRow, error)
 	CreatePanel(ctx context.Context, arg CreatePanelParams) (ElectricalPanel, error)
 	CreateRefreshToken(ctx context.Context, arg CreateRefreshTokenParams) (RefreshToken, error)
@@ -65,6 +67,7 @@ type Querier interface {
 	DeleteLocationPaint(ctx context.Context, id string) error
 	DeleteMaintenanceLog(ctx context.Context, id string) error
 	DeleteMaintenanceSchedule(ctx context.Context, id string) error
+	DeleteNotificationDestination(ctx context.Context, id string) (int64, error)
 	DeletePaintColor(ctx context.Context, id string) error
 	DeletePanel(ctx context.Context, id string) error
 	DeleteReminderByKey(ctx context.Context, key string) error
@@ -85,6 +88,7 @@ type Querier interface {
 	GetLocation(ctx context.Context, id string) (GetLocationRow, error)
 	GetLocationPaint(ctx context.Context, id string) (GetLocationPaintRow, error)
 	GetMaxGridCell(ctx context.Context, locationID *string) (GetMaxGridCellRow, error)
+	GetNotificationDestination(ctx context.Context, id string) (NotificationDestination, error)
 	GetPaintColor(ctx context.Context, id string) (GetPaintColorRow, error)
 	GetPanel(ctx context.Context, id string) (ElectricalPanel, error)
 	GetPanelHomeID(ctx context.Context, id string) (string, error)
@@ -113,14 +117,18 @@ type Querier interface {
 	ListLocationPaint(ctx context.Context, locationID string) ([]ListLocationPaintRow, error)
 	ListLocationsByHome(ctx context.Context, homeID string) ([]ListLocationsByHomeRow, error)
 	ListMaintenanceSchedules(ctx context.Context, homeID string) ([]ListMaintenanceSchedulesRow, error)
+	ListNotificationDestinations(ctx context.Context) ([]ListNotificationDestinationsRow, error)
 	ListPaintColorAssignments(ctx context.Context, paintColorID string) ([]ListPaintColorAssignmentsRow, error)
 	ListPaintColorsByHome(ctx context.Context, homeID string) ([]ListPaintColorsByHomeRow, error)
 	ListPanels(ctx context.Context, homeID string) ([]ElectricalPanel, error)
 	ListReminders(ctx context.Context, userID int64) ([]ListRemindersRow, error)
 	ListUsers(ctx context.Context) ([]User, error)
 	LocationHomeID(ctx context.Context, id string) (string, error)
+	MarkNotificationSent(ctx context.Context, attemptID string) error
 	PaintColorHomeID(ctx context.Context, id string) (string, error)
 	PromoteOldestPhotoToCover(ctx context.Context, itemID string) error
+	RefreshTimedReminder(ctx context.Context, arg RefreshTimedReminderParams) error
+	RetryNotificationDelivery(ctx context.Context, attemptID string) error
 	RevokeAllRefreshTokensForUser(ctx context.Context, userID int64) error
 	RevokeRefreshToken(ctx context.Context, id int64) error
 	RevokeRefreshTokenByHash(ctx context.Context, tokenHash string) error
@@ -142,6 +150,7 @@ type Querier interface {
 	UpdateLocation(ctx context.Context, arg UpdateLocationParams) error
 	UpdateLocationPaint(ctx context.Context, arg UpdateLocationPaintParams) error
 	UpdateMaintenanceSchedule(ctx context.Context, arg UpdateMaintenanceScheduleParams) (UpdateMaintenanceScheduleRow, error)
+	UpdateNotificationDestination(ctx context.Context, arg UpdateNotificationDestinationParams) (int64, error)
 	UpdatePaintColor(ctx context.Context, arg UpdatePaintColorParams) error
 	UpdatePanel(ctx context.Context, arg UpdatePanelParams) (ElectricalPanel, error)
 	UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error)
