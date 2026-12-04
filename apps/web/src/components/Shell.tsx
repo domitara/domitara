@@ -254,6 +254,7 @@ function Sidebar() {
     .toUpperCase()
     .slice(0, 2);
   const topLocations = locations.filter((l) => l.parent_id === null).slice(0, 6);
+  const activeLocation = topLocations.find((l) => isActive(`/locations/${l.id}`));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -305,7 +306,7 @@ function Sidebar() {
             />
           }
           onClick={() => setLocOpen((v) => !v)}
-          active={isActive('/locations')}
+          active={isActive('/locations') && !(locOpen && activeLocation)}
           style={{ borderRadius: 6, padding: '8px 14px' }}
         />
         {locOpen && (
@@ -313,7 +314,11 @@ function Sidebar() {
             {topLocations.map((l) => (
               <MantineNavLink
                 key={l.id}
+                component="button"
+                type="button"
                 label={l.name}
+                active={l.id === activeLocation?.id}
+                aria-current={l.id === activeLocation?.id ? 'page' : undefined}
                 leftSection={<IconFolder size={14} />}
                 rightSection={
                   <Text size="xs" c="dimmed">
