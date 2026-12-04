@@ -176,6 +176,11 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config, tasks handler.ScheduledTa
 	huma.Register(api, huma.Operation{Method: http.MethodPut, Path: "/api/v1/admin/users/{id}", Summary: "Update user (admin)", Security: bearerAuth}, h.AdminUpdateUser)
 	huma.Register(api, huma.Operation{Method: http.MethodDelete, Path: "/api/v1/admin/users/{id}", Summary: "Delete user (admin)", DefaultStatus: 204, Security: bearerAuth}, h.AdminDeleteUser)
 	huma.Register(api, huma.Operation{Method: http.MethodGet, Path: "/api/v1/admin/scheduled-tasks", Summary: "List scheduled tasks (admin)", Security: bearerAuth}, h.AdminListScheduledTasks)
+	huma.Register(api, huma.Operation{Method: http.MethodGet, Path: "/api/v1/admin/notification-destinations", Summary: "List notification destinations (admin)", Security: bearerAuth}, h.AdminListNotificationDestinations)
+	huma.Register(api, huma.Operation{Method: http.MethodPost, Path: "/api/v1/admin/notification-destinations", Summary: "Add notification destination (admin)", DefaultStatus: 201, Security: bearerAuth}, h.AdminCreateNotificationDestination)
+	huma.Register(api, huma.Operation{Method: http.MethodPut, Path: "/api/v1/admin/notification-destinations/{id}", Summary: "Update notification destination (admin)", DefaultStatus: 204, Security: bearerAuth}, h.AdminUpdateNotificationDestination)
+	huma.Register(api, huma.Operation{Method: http.MethodDelete, Path: "/api/v1/admin/notification-destinations/{id}", Summary: "Remove notification destination (admin)", DefaultStatus: 204, Security: bearerAuth}, h.AdminDeleteNotificationDestination)
+	huma.Register(api, huma.Operation{Method: http.MethodPost, Path: "/api/v1/admin/notification-destinations/{id}/test", Summary: "Send test notification (admin)", DefaultStatus: 204, Security: bearerAuth}, h.AdminTestNotificationDestination)
 	huma.Register(api, huma.Operation{Method: http.MethodPost, Path: "/api/v1/admin/scheduled-tasks/{name}/run", Summary: "Run scheduled task now (admin)", DefaultStatus: 204, Security: bearerAuth}, h.AdminRunScheduledTask)
 
 	// Homes

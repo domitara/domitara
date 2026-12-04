@@ -86,6 +86,40 @@ func (q *Queries) ListReminders(ctx context.Context, userID int64) ([]ListRemind
 	return items, nil
 }
 
+const refreshTimedReminder = `-- name: RefreshTimedReminder :exec
+INSERT INTO reminders (user_id, key, title, body, tone, notification_due_on)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (user_id, key) DO UPDATE
+SET title = EXCLUDED.title,
+    body = EXCLUDED.body,
+    tone = EXCLUDED.tone,
+    notification_due_on = EXCLUDED.notification_due_on,
+    dismissed_at = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.dismissed_at END,
+    snoozed_until = CASE WHEN reminders.tone != EXCLUDED.tone THEN NULL ELSE reminders.snoozed_until END,
+    updated_at = NOW()
+`
+
+type RefreshTimedReminderParams struct {
+	UserID            int64      `json:"user_id"`
+	Key               string     `json:"key"`
+	Title             string     `json:"title"`
+	Body              string     `json:"body"`
+	Tone              string     `json:"tone"`
+	NotificationDueOn *time.Time `json:"notification_due_on"`
+}
+
+func (q *Queries) RefreshTimedReminder(ctx context.Context, arg RefreshTimedReminderParams) error {
+	_, err := q.db.Exec(ctx, refreshTimedReminder,
+		arg.UserID,
+		arg.Key,
+		arg.Title,
+		arg.Body,
+		arg.Tone,
+		arg.NotificationDueOn,
+	)
+	return err
+}
+
 const snoozeReminder = `-- name: SnoozeReminder :execrows
 UPDATE reminders SET snoozed_until = $3, updated_at = NOW()
 WHERE id = $1 AND user_id = $2
