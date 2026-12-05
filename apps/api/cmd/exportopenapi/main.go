@@ -1,3 +1,4 @@
+// Command exportopenapi writes the Domitara API schema to standard output.
 package main
 
 import (
