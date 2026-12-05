@@ -1,8 +1,7 @@
 ---
-sidebar_position: 4
+title: Maintenance
+description: Schedule recurring work, act on reminders, and log completed maintenance.
 ---
-
-# Maintenance
 
 The **Maintenance** screen tracks anything you need to do to your home or your stuff on a
 repeating basis — replacing filters, servicing equipment, seasonal chores — plus a log of
@@ -30,7 +29,7 @@ computed from their next due date.
 - **Mark done** (the checkmark) opens the log-maintenance form pre-filled with that schedule's
   title and item, and — once logged — pushes the schedule's due date forward by its frequency
 
-Not sure what to put on a schedule? See [Maintenance schedule ideas](./maintenance-schedules)
+Not sure what to put on a schedule? See [Maintenance schedule ideas](./maintenance-schedules.md)
 for a list of common recurring home tasks by frequency.
 
 ## Recent logs
@@ -42,3 +41,13 @@ deleted from their row menu.
 
 Maintenance logged against a specific item also shows up in that item's own **Maintenance**
 tab on its detail page.
+
+## Notifications
+
+Instance admins can send due-soon and overdue maintenance reminders, as well as warranty
+alerts, to Discord, ntfy, or Gotify. In the web app, open **Admin Settings → Notifications**
+and select **Add destination**. Provide the Discord webhook URL, the ntfy server URL and topic
+(with an access token if required), or the Gotify server URL and application token.
+
+Use **Send test** after saving. Clear **Send reminders automatically** to pause a destination.
+Destinations cover all homes in the instance and can receive existing reminders when first enabled.

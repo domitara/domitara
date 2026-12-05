@@ -1,0 +1,14 @@
+{
+  "title": "Features",
+  "pages": [
+    "inventory",
+    "locations-labels",
+    "asset-ids",
+    "maintenance",
+    "maintenance-schedules",
+    "homes",
+    "floor-plans",
+    "electrical-panels",
+    "paint-colors"
+  ]
+}

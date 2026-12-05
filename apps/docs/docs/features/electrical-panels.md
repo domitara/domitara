@@ -1,8 +1,7 @@
 ---
-sidebar_position: 6
+title: Electrical Panels
+description: Record panels, breakers, and coverage areas, and print a breaker directory.
 ---
-
-# Electrical Panels
 
 Domitara can map out your home's electrical panel(s) so you always know what a breaker
 actually controls before you flip it.
@@ -27,9 +26,9 @@ of what circuit covers what part of the house.
 
 ## Floor plan areas
 
-Define named areas with a color (e.g. "Kitchen" in orange, "Garage" in blue) under a panel's
-floor plan area manager, then assign breakers to them. This is useful for larger panels where
-"which breaker is the kitchen on" is otherwise a guessing game.
+Assign a named, color-coded area to a breaker to show what part of the home it serves. You can
+also draw an area directly on a [floor plan](./floor-plans.md#electrical-zones) and select that
+area when editing the breaker.
 
 ## Printing a directory
 

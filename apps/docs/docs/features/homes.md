@@ -1,8 +1,7 @@
 ---
-sidebar_position: 7
+title: Homes & Members
+description: Manage multiple properties, shared access, photos, and documents.
 ---
-
-# Homes & Members
 
 Domitara is built around **homes** — you can track more than one property (a primary
 residence, a rental, a vacation cabin) under the same account, each with its own items,
@@ -41,14 +40,12 @@ home's data; it doesn't delete their account.
 
 ## Electrical Panels
 
-See [Electrical Panels](./electrical-panels).
+See [Electrical Panels](./electrical-panels.md).
 
 ## Floor Plans
 
-Upload floor plan images per level (basement through floor 4) and draw named, color-coded
-zones directly on them. These zones are the same **floor plan areas** used to tag electrical
-breakers, so a zone you draw here can double as "what part of the house is this breaker
-actually in."
+Upload a plan image, assign a floor, and use the electrical and layout overlays.
+See [Floor Plans](./floor-plans.md) for the workflow.
 
 ## Deleting a home
 

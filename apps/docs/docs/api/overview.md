@@ -1,105 +1,55 @@
 ---
-sidebar_position: 1
+title: API Overview
+description: Authenticate and make requests to your self-hosted Domitara server.
 ---
 
-# API Overview
-
-Domitara exposes a REST API at `/api/v1`. All request and response bodies are JSON.
+Domitara’s REST API is rooted at `/api/v1` on your server. Request and response bodies
+generally use JSON. Upload operations use multipart form data. Browse the
+[endpoint reference](./reference/index.md) for individual request and response schemas.
 
 ## Authentication
 
-The API supports two authentication methods:
+- **Browser session.** `POST /api/v1/auth/login` sets an HTTP-only `token` cookie that the
+  browser sends on subsequent requests.
+- **API clients.** Read the `token` and `refresh_token` values from the login response’s
+  `Set-Cookie` headers. Send the access token as `Authorization: Bearer <token>`. To renew it,
+  send `refresh_token` in the JSON body of `POST /api/v1/auth/refresh` and save both new
+  cookie values from the response headers.
+- **Home selection.** For home-scoped requests, send the target home ID in the
+  `X-Active-Home` header when you need to select a particular home. Use
+  `GET /api/v1/homes` to find the homes your account can access.
 
-- **Cookie (browser)** — A `POST /api/v1/auth/login` sets an httpOnly `token` cookie. Subsequent requests from the browser send this cookie automatically.
-- **Bearer token (API clients)** — Pass the JWT from the login response as `Authorization: Bearer <token>`.
+For example, to list items from a particular home:
 
-Most endpoints require authentication. The `/health`, `/api/v1/system/status`, and `/api/v1/system/setup` endpoints are public.
+```bash
+curl --fail \
+  -H "Authorization: Bearer ${DOMITARA_TOKEN}" \
+  -H "X-Active-Home: ${HOME_ID}" \
+  https://home.example.com/api/v1/items
+```
 
 ## Interactive docs
 
-When `SHOW_API_DOCS=true` (or in development), the full OpenAPI schema and Swagger UI are available at:
+On your own Domitara server, open `/docs` for interactive API documentation or request
+`/openapi.json` for the schema. Development instances expose these by default. To enable
+them in production, set `SHOW_API_DOCS=true` and restart the server.
 
-- `GET /openapi.json` — OpenAPI 3.1 schema
-- `GET /docs` — Swagger UI
+## Uploads
 
-## Endpoints
+The server handles multipart uploads separately from the generated OpenAPI reference.
+Send one file per request with `Content-Type: multipart/form-data` and authenticate as
+for other API requests. A successful upload returns HTTP 201 and a JSON record for the file.
 
-### Health
+| Route | File field | Additional fields |
+| --- | --- | --- |
+| `POST /api/v1/homes/{id}/photos` | `photo` | |
+| `POST /api/v1/homes/{id}/documents` | `document` | `document_type` for a home document category |
+| `POST /api/v1/items/{itemId}/photos` | `photo` | |
+| `POST /api/v1/items/{itemId}/documents` | `document` | |
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/health` | — | Liveness check, returns `{"status":"ok"}` |
-
-### System
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/system/status` | — | Returns `{"setup_complete": bool}` — used by the frontend to redirect to setup on first run |
-| POST | `/api/v1/system/setup` | — | Creates the first admin account. Fails with 403 if setup is already complete. |
-
-### Auth
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| POST | `/api/v1/auth/login` | — | Accepts `{email, password}`, returns user and sets auth cookies |
-| POST | `/api/v1/auth/logout` | — | Clears auth cookies |
-| GET | `/api/v1/auth/me` | Required | Returns the current user |
-| PATCH | `/api/v1/auth/me` | Required | Update name or password for the current user |
-
-### Dashboard
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/dashboard` | Required | Returns aggregate counts: items, locations, labels, total value |
-
-### Locations
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/locations` | Required | List all locations with item counts |
-| POST | `/api/v1/locations` | Required | Create a location |
-| GET | `/api/v1/locations/{id}` | Required | Get a single location |
-| PUT | `/api/v1/locations/{id}` | Required | Replace a location |
-| DELETE | `/api/v1/locations/{id}` | Required | Delete a location |
-
-### Labels
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/labels` | Required | List all labels |
-| POST | `/api/v1/labels` | Required | Create a label |
-| PUT | `/api/v1/labels/{id}` | Required | Update a label |
-| DELETE | `/api/v1/labels/{id}` | Required | Delete a label |
-
-### Items
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/items` | Required | List items; filter by `?location_id=` or `?label_id=` |
-| POST | `/api/v1/items` | Required | Create an item |
-| GET | `/api/v1/items/{id}` | Required | Get a single item with labels |
-| PUT | `/api/v1/items/{id}` | Required | Replace an item |
-| DELETE | `/api/v1/items/{id}` | Required | Delete an item |
-
-### Maintenance
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/maintenance` | Required | List maintenance logs; filter by `?item_id=` |
-| POST | `/api/v1/maintenance` | Required | Create a maintenance log |
-| DELETE | `/api/v1/maintenance/{id}` | Required | Delete a maintenance log |
-
-### Admin
-
-These endpoints require the `admin` role.
-
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| GET | `/api/v1/admin/users` | Admin | List all users |
-| PUT | `/api/v1/admin/users/{id}` | Admin | Update a user's name or role |
-| DELETE | `/api/v1/admin/users/{id}` | Admin | Delete a user (cannot delete yourself) |
+Photos accept JPEG, PNG, and WebP. Documents accept the same image types and PDF.
 
 ## Rate limits
 
-- All endpoints: 100 requests/minute per IP
-- `POST /api/v1/auth/login`: 5 requests/minute per IP
+- 100 requests per minute per IP across the server.
+- 5 login requests per minute per IP.

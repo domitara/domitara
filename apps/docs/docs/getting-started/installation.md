@@ -1,8 +1,7 @@
 ---
-sidebar_position: 1
+title: Installation
+description: Run Domitara with Docker Compose, Docker, or a local Go build.
 ---
-
-# Installation
 
 ## Prerequisites
 
@@ -38,6 +37,7 @@ services:
       DATABASE_URL: postgres://postgres:your-db-password@postgres:5432/domitara?sslmode=disable
       JWT_SECRET: replace-with-a-long-random-secret-at-least-32-chars
       ENV: production
+      UPLOAD_DIR: /data/uploads
     ports:
       - "8080:8080"
     volumes:
@@ -48,13 +48,18 @@ volumes:
   domitara_uploads:
 ```
 
-Then run:
+For local testing over plain HTTP, add `SECURE_COOKIES: "false"` to the Domitara
+environment block. For a deployment behind an HTTPS reverse proxy, keep secure cookies
+enabled and use the HTTPS URL. See [Configuration](./configuration.md#production-checklist).
+
+Start the services:
 
 ```bash
 docker compose up -d
 ```
 
-Open `http://localhost:8080` and complete the first-run setup wizard to create your admin account.
+Open `http://localhost:8080` for local testing, or your HTTPS URL for production, and
+complete the first-run setup wizard to create your admin account.
 
 ## Docker run (single container)
 
@@ -66,6 +71,7 @@ docker run -d \
   -e DATABASE_URL="postgres://user:password@host:5432/domitara?sslmode=disable" \
   -e JWT_SECRET="replace-with-a-long-random-secret-at-least-32-chars" \
   -e ENV=production \
+  -e UPLOAD_DIR=/data/uploads \
   -v domitara_uploads:/data/uploads \
   -p 8080:8080 \
   ghcr.io/domitara/domitara:latest
@@ -87,12 +93,10 @@ pnpm install
 # Build the web frontend (output goes into apps/api/internal/web/dist)
 pnpm --filter @app/web build
 
-# Build the Go binary (embeds the web assets)
+# Build and run the Go binary (embeds the web assets)
 cd apps/api
-go build -o /usr/local/bin/domitara ./cmd/server
-
-# Run
-DATABASE_URL=postgres://... JWT_SECRET=... domitara
+go build -o domitara ./cmd/server
+DATABASE_URL=postgres://... JWT_SECRET=replace-with-a-long-random-secret-at-least-32-chars ./domitara
 ```
 
 ## Available image tags

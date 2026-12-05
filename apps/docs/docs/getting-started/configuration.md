@@ -1,8 +1,7 @@
 ---
-sidebar_position: 2
+title: Configuration
+description: Environment variables, persistent storage, and HTTPS settings for Domitara.
 ---
-
-# Configuration
 
 Domitara is configured entirely via environment variables. Copy `.env.example` to `.env` for local development, or set these as environment variables / Docker secrets in production.
 
@@ -19,18 +18,19 @@ Domitara is configured entirely via environment variables. Copy `.env.example` t
 |----------|---------|-------------|
 | `PORT` | `8080` | Port the HTTP server listens on |
 | `ENV` | `development` | Set to `production` to enable secure cookies and hide API docs |
-| `UPLOAD_DIR` | `./data/uploads` | Directory where uploaded photos and documents are stored. **Must be backed by a persistent volume in Docker** — container restarts will wipe any uploads stored on the ephemeral container filesystem. |
+| `UPLOAD_DIR` | `./data/uploads` | Directory for uploaded photos and documents. For Docker, set this to the path where you mount a persistent volume. |
 | `ALLOWED_ORIGINS` | *(empty)* | Comma-separated list of additional CORS origins to allow (e.g. `https://home.example.com`) |
 | `SHOW_API_DOCS` | `false` | Set to `true` to expose `/openapi.json` and `/docs` in production |
+| `SECURE_COOKIES` | `true` in production, otherwise `false` | Overrides the auth cookie’s `Secure` flag. Keep it enabled for HTTPS deployments. |
 
 ## Production checklist
 
 - Use a strong, randomly generated `JWT_SECRET` (at least 32 chars).
 - Set `ENV=production` — this enables `Secure` on auth cookies and hides the OpenAPI schema endpoint.
-- Mount a persistent volume at `UPLOAD_DIR` (default `/data/uploads`) so photos and documents survive container restarts and re-deploys.
-- Run Postgres with a dedicated user that has only `SELECT`, `INSERT`, `UPDATE`, `DELETE` on the `domitara` database.
+- Mount a persistent volume at `UPLOAD_DIR` and back up both that directory and the PostgreSQL database.
+- Give your dedicated PostgreSQL user permission to run migrations in the Domitara database. The app runs migrations at startup.
 - Put the app behind a reverse proxy (nginx, Caddy, Traefik) that terminates TLS.
-- Set `ALLOWED_ORIGINS` to your public domain so the CORS policy is tight.
+- Set `ALLOWED_ORIGINS` if a browser client calls the API from a separate origin.
 
 ## Example `.env`
 

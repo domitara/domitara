@@ -1,13 +1,10 @@
 ---
-sidebar_position: 5
+title: Maintenance schedule ideas
+description: Examples of recurring maintenance tasks to track throughout the year.
 ---
 
-# Maintenance schedule ideas
-
-A starting checklist of common recurring home-maintenance tasks, grouped by how often they
-typically need doing. Not every item applies to every home (a lot depends on climate, whether
-you're on well water vs. municipal, gas vs. electric, etc.) — treat this as a menu to pick
-from when setting up [schedules](./maintenance#schedules), not a mandatory list.
+Use these examples when setting up [schedules](./maintenance.md#schedules). Pick tasks and
+intervals that fit your home, equipment, climate, and service guidance.
 
 For each one you decide to track, create a schedule with a title, a frequency, and (if it
 applies to a specific appliance) a linked item — e.g. link "Replace HVAC filter" to your
@@ -84,5 +81,5 @@ furnace item so the reminder and its history live together.
 ---
 
 Once you've decided which of these apply to your home, add each as a schedule from the
-[Maintenance](./maintenance) screen — the reminders and completed-log history will build up
+[Maintenance](./maintenance.md) screen — the reminders and completed-log history will build up
 automatically as you check things off.

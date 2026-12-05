@@ -8,7 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/web/package.json ./apps/web/
 COPY apps/docs/package.json ./apps/docs/
 COPY packages/panel-core/package.json ./packages/panel-core/
-RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @app/web... install --frozen-lockfile
 
 # Build — Vite outputs to apps/api/internal/web/dist per vite.config.ts
 COPY apps/web/ ./apps/web/
