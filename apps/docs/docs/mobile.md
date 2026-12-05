@@ -1,50 +1,50 @@
 ---
-sidebar_position: 3
+title: Android App
+description: Install the Android app, connect to your server, and see which features it supports.
 ---
 
-# Mobile App
-
-Domitara ships a native **Android** companion app built with **Kotlin** and
-**Jetpack Compose**. It connects to your self-hosted Domitara server and provides
-on-the-go access to your inventory. (There is no iOS app.)
+The native Android app connects to your self-hosted Domitara server. It requires Android 8.0
+(API 26) or later. Run the [server installation](./getting-started/installation.md) and complete
+the first-run setup before signing in.
 
 ![Android dashboard](/img/mobile/dashboard.png)
+
+## Installing the app
+
+Download the signed Android APK from the [latest Domitara release](https://github.com/domitara/domitara/releases/latest).
+Open it on your Android device to install the app, then [connect to your server](#connecting-to-your-server).
 
 ## Features
 
 - Bottom navigation for **Dashboard**, **Items**, **Search**, **Locations**, and **Labels**,
-  plus a menu drawer for **Home**, **Maintenance**, **Electrical Panels**, and **Asset IDs**
+  plus a menu drawer for home management, maintenance, electrical panels, and paint colors
 - Browse, add, and edit items — including photos, notes, and custom fields — with live
   server-side search
 - Browse locations and labels, and drill into either to see the items inside
-- View reminders, recurring [maintenance schedules](./features/maintenance), and completed
+- View reminders, recurring [maintenance schedules](./features/maintenance.md), and completed
   logs
-- Map electrical panel breakers with the panel viewer
-- Manage home details, photos, documents, members, and floor plans
+- View and edit electrical panel breakers
+- Manage home details, photos, documents, members, and paint assignments
+- View [floor plans](./features/floor-plans.md#android) and their overlays
+- Allow Android notifications to receive maintenance reminders
 
 ![Android maintenance screen](/img/mobile/maintenance.png)
 
 ## Feature parity with the web app
 
-The Android app mirrors the web app closely, with a couple of known gaps as of this writing:
-
-- **Admin Settings** (instance-wide settings, user management) is web-only — there's no admin
-  surface on Android yet.
-- **Asset IDs** on Android is a placeholder screen ("QR code scanning is coming soon"); the web
-  app's [Asset IDs](./features/asset-ids) screen is currently the functional one.
-- **Creating a new home** (the setup wizard) is web-only; Android can switch between homes you
-  already have but not create one.
-
-Everything else — items, locations, labels, maintenance, electrical panels, and home
-photos/documents/members — works the same on both.
+Use the web app to create a home, configure instance settings and notification destinations,
+draw floor plan overlays, and generate or print [asset ID labels](./features/asset-ids.md).
+Android can switch between existing homes. The Android Asset IDs screen is a placeholder for
+QR scanning.
 
 ## Getting started (development)
 
 ### Prerequisites
 
-- JDK 17 or 21 (the Android Gradle Plugin does not yet support newer JDKs)
-- Android SDK with platform 35 and an emulator or physical device
-- A running Domitara API (see [Installation](./getting-started/installation))
+- JDK 17 or 21
+- Android SDK with platform 36 and build tools 36.0.0
+- An emulator or an Android device
+- A running Domitara API (see [Installation](./getting-started/installation.md))
 
 The project lives at `apps/android/` and uses the Gradle wrapper, so you do not
 need a system-wide Gradle install.
@@ -62,13 +62,6 @@ Or from the repo root with [Task](https://taskfile.dev):
 task dev:android
 ```
 
-When the app prompts for a **Server URL**, point it at your API:
-
-- **Android emulator** → `http://10.0.2.2:8080` (the emulator's alias for the host machine's `localhost`)
-- **Physical device** → your machine's LAN address, e.g. `http://192.168.1.50:8080`
-
-Plain HTTP works on the local network during development; use HTTPS in production.
-
 ## Building a release
 
 ```bash
@@ -82,6 +75,6 @@ and `assembleDebug` on every pull request that touches `apps/android/`.
 
 ## Connecting to your server
 
-On first launch the app prompts for your server URL, email, and password. The
-token is persisted on device, so you stay signed in across restarts. Use HTTPS
-in production; plain HTTP works on the local network during development.
+On first launch, enter your Domitara **Server URL**, email, and password. Use the server’s
+HTTPS URL for production. For local development, use `http://10.0.2.2:8080` in the Android
+emulator, or your development machine’s LAN address on a physical device.

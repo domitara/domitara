@@ -9,6 +9,8 @@ backend changes are required. The server URL is chosen at login and, along with
 the token, persisted on device (DataStore), so you stay signed in across
 restarts.
 
+For installation and feature coverage, see the [Android app guide](https://domitara.github.io/domitara/mobile/).
+
 ## Stack
 
 - Jetpack Compose + Material 3, Navigation-Compose

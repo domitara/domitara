@@ -26,6 +26,17 @@ var bearerAuth = []map[string][]string{{"bearer": {}}}
 
 // NewRouter builds the application HTTP handler with all middleware and routes registered.
 func NewRouter(pool *pgxpool.Pool, cfg *config.Config, tasks handler.ScheduledTasks) http.Handler {
+	router, _ := newRouter(pool, cfg, tasks)
+	return router
+}
+
+// OpenAPI returns the schema for the registered routes without running the server.
+func OpenAPI() *huma.OpenAPI {
+	_, api := newRouter(nil, &config.Config{}, nil)
+	return api.OpenAPI()
+}
+
+func newRouter(pool *pgxpool.Pool, cfg *config.Config, tasks handler.ScheduledTasks) (http.Handler, huma.API) {
 	q := store.New(pool)
 	h := handler.New(q, pool, cfg.JWTSecret, cfg.SecureCookies, cfg.UploadDir, tasks)
 
@@ -246,7 +257,7 @@ func NewRouter(pool *pgxpool.Pool, cfg *config.Config, tasks handler.ScheduledTa
 	// SPA catch-all — must be last, not through HUMA
 	r.Handle("/*", spaHandler(web.FS()))
 
-	return r
+	return r, api
 }
 
 func spaHandler(fs http.FileSystem) http.Handler {

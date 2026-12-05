@@ -1,8 +1,7 @@
 ---
-sidebar_position: 2
+title: Locations & Labels
+description: Organize items in rooms and containers, and group them with color-coded labels.
 ---
-
-# Locations & Labels
 
 Domitara gives you two independent ways to organize items: **locations** (where something
 physically is) and **labels** (tags for cutting across locations — "kitchen appliances",
@@ -26,6 +25,9 @@ Click any location in the tree to see its item count, breadcrumb, and the items 
 From there you can rename or delete the location (deleting one moves its items to
 "unassigned" and promotes any child locations to the top level rather than deleting them too),
 or drill into **View all items** for the full paginated list.
+
+Use the location’s paint section to record which colors are used on its walls, trim, or
+other surfaces. See [Paint Colors](./paint-colors.md).
 
 ## Labels
 

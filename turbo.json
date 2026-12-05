@@ -5,6 +5,23 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@app/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["$TURBO_ROOT$/apps/api/internal/web/dist/**"]
+    },
+    "@app/docs#build": {
+      "dependsOn": ["@app/web#build"],
+      "cache": false,
+      "passThroughEnv": [
+        "GO*",
+        "HOME",
+        "USERPROFILE",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "XDG_CACHE_HOME",
+        "XDG_CONFIG_HOME"
+      ]
+    },
     "dev": {
       "cache": false,
       "persistent": true

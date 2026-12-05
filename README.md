@@ -12,7 +12,7 @@ Catalog everything you own — photos, documents, purchase info, serial numbers,
 
 📖 **Full documentation:** https://domitara.github.io/domitara/
 
-![Domitara dashboard](apps/docs/static/img/web/dashboard.png)
+![Domitara dashboard](apps/docs/public/img/web/dashboard.png)
 
 ## Features
 
@@ -21,23 +21,16 @@ Catalog everything you own — photos, documents, purchase info, serial numbers,
 - **Asset IDs** — Auto-generated codes for physical items, ready for printed labels
 - **Maintenance** — Reminders, recurring schedules, and a log of completed work
 - **Electrical panels** — Map circuit breakers, subpanels, and floor plan areas; print a breaker directory
+- **Floor plans and paint colors** — Map equipment to floor plan images and record paint by room and surface
 - **Homes & Members** — Track multiple properties, invite members, and store home-level photos and documents
 - **Mobile app** — Native Android companion app (Kotlin / Jetpack Compose)
 - **Multi-user** — Admin and member roles with per-user access
 
 ## Quick start
 
-The fastest way to run Domitara is with Docker:
-
-```bash
-docker run -d \
-  -e DATABASE_URL=postgres://... \
-  -e JWT_SECRET=your-secret \
-  -p 8080:8080 \
-  ghcr.io/domitara/domitara:latest
-```
-
-For the full setup guide (including environment variables and reverse proxy notes), see [Installation](https://domitara.github.io/domitara/getting-started/installation) in the docs.
+Follow the [installation guide](https://domitara.github.io/domitara/getting-started/installation/) to run
+Domitara and PostgreSQL with Docker Compose. The guide also covers Docker with an existing
+database and building from source.
 
 ## Tech stack
 
@@ -46,7 +39,7 @@ For the full setup guide (including environment variables and reverse proxy note
 | API | Go, [huma](https://github.com/danielgtaylor/huma), chi, pgx, PostgreSQL |
 | Web | React 19, TanStack Router/Query, Mantine |
 | Mobile | Native Android — Kotlin, Jetpack Compose |
-| Docs | Docusaurus |
+| Docs | Fumadocs, Next.js static export, GitHub Pages |
 
 This is a monorepo managed with pnpm workspaces + Turborepo; the API and web app build into a single deployable binary/image.
 
@@ -60,6 +53,21 @@ task db:up     # start dev postgres
 task db:migrate
 task dev       # run API + web with hot reload
 ```
+
+### Documentation
+
+With Node.js 22+, pnpm, and Go 1.25+, run the following from the repository root.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @app/web build
+pnpm --filter @app/docs start
+```
+
+Open [the local docs](http://localhost:3001/domitara/). Edit guides in `apps/docs/docs` and
+save screenshots in `apps/docs/public/img`. The Go schema exporter uses the web build’s
+embedded files and runs without a database. Run `pnpm --filter @app/docs build` to regenerate
+the API reference and export the site to `apps/docs/out`.
 
 ## License
 
